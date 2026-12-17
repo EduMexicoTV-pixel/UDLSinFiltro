@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar sesión | UDL SIN FILTRO</title>
+  <link rel="icon" type="image/png" href="img/logo-sin-filtro.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="login-page">
+  <main class="login-wrapper">
+    <div class="login-card">
+      <h1 class="login-title">UDL SIN FILTRO</h1>
+      <p class="login-subtitle">Qué bueno tenerte de vuelta.</p>
+
+      <form id="loginForm">
+        <div class="login-field">
+          <label for="correo">Correo institucional</label>
+          <input
+            type="email"
+            id="correo"
+            placeholder="ejemplo@udlondres.com"
+            required
+          />
+        </div>
+
+        <div class="login-field">
+          <label for="password">Contraseña</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Escribe tu contraseña"
+            required
+          />
+        </div>
+
+        <label class="login-remember">
+          <input type="checkbox" id="recordarSesion" />
+          <span>Mantener mi sesión iniciada</span>
+        </label>
+
+        <button type="submit" class="btn-login-submit">INICIAR SESIÓN</button>
+      </form>
+
+      <p class="login-register">
+        ¿No tienes una cuenta?
+        <a href="#registro" id="linkRegistro">Crear una cuenta</a>
+      </p>
+
+      <a href="index.html" class="login-back">&larr; Volver al inicio</a>
+
+      <p id="loginMsg" class="login-msg" aria-live="polite"></p>
+    </div>
+  </main>
+
+  <script>
+    const loginForm = document.getElementById("loginForm");
+    const linkRegistro = document.getElementById("linkRegistro");
+    const loginMsg = document.getElementById("loginMsg");
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      // Aquí conectaremos la autenticación real cuando integre Firebase Auth o Supabase Auth
+      loginMsg.textContent = "El inicio de sesión se conectará al integrar Firebase o Supabase.";
+    });
+
+    linkRegistro.addEventListener("click", (e) => {
+      e.preventDefault();
+      loginMsg.textContent = "El registro de cuentas se habilitará al conectar la base de datos.";
+    });
+  </script>
+</body>
+</html>

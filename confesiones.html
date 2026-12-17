@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confesiones | UDL SIN FILTRO</title>
+  <link rel="icon" type="image/png" href="img/logo-sin-filtro.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="logo">
+      UDL <span>SIN FILTRO</span>
+    </div>
+
+    <nav>
+      <a href="index.html">Volver al inicio</a>
+    </nav>
+  </header>
+
+  <main class="container wall-container">
+    <h1 class="wall-title">Muro de publicaciones</h1>
+    <p class="wall-subtitle">
+      Comparte tus experiencias, opiniones y propuestas. Tu identidad pública permanece anónima.
+    </p>
+
+    <div class="post form-card">
+      <h2>Comparte lo que piensas</h2>
+
+      <form id="postForm">
+        <div class="form-field">
+          <label for="categoria">Selecciona una categoría</label>
+          <select id="categoria" required>
+            <option value="" disabled selected>Selecciona una opción</option>
+            <option value="Experiencias">Experiencias</option>
+            <option value="Confesiones">Confesiones</option>
+            <option value="Opiniones">Opiniones</option>
+            <option value="Propuestas">Propuestas</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="texto">Tu publicación</label>
+          <textarea id="texto" rows="4" placeholder="Escribe aquí lo que quieras compartir..." maxlength="600" required></textarea>
+        </div>
+
+        <button type="submit" class="btn-full">PUBLICAR ANÓNIMAMENTE</button>
+      </form>
+    </div>
+
+    <h2 class="recent-title">Publicaciones recientes</h2>
+
+    <div id="feed"></div>
+  </main>
+
+  <footer>
+    UDL SIN FILTRO &copy; 2026
+    <br /><br />
+    Un espacio independiente de expresión estudiantil.
+    No es una página oficial de la Universidad de Londres.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
