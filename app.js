@@ -1,65 +1,116 @@
-const STORAGE_KEY = "udl_sin_filtro_publicaciones_v1";
+const SUPABASE_URL = "https://rrqvuqsjjcxshezhweo.supabase.co";
+const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_CLAVE_PUBLICA_ANON_O_PUBLISHABLE";
 
-const PUBLICACIONES_INICIALES = [
-  {
-    alias: "ANÓNIMO_024",
-    fechaCreacion: "16/12/2026 19:20",
-    categoria: "Experiencias",
-    texto: "A veces la universidad nos deja historias que contar"
-  },
-  {
-    alias: "ANÓNIMO_108",
-    fechaCreacion: "16/12/2026 19:29",
-    categoria: "Confesiones",
-    texto: "Estaría bueno tener un espacio para compartir nuestras opiniones."
-  }
-];
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const feedEl = document.getElementById("feed");
+const postForm = document.getElementById("postForm");
 
-function cargarPublicaciones() {
-  const guardadas = localStorage.getItem(STORAGE_KEY);
-  if (!guardadas) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(PUBLICACIONES_INICIALES));
-    return [...PUBLICACIONES_INICIALES];
-  }
-  return JSON.parse(guardadas);
+function generarAlias() {
+  const num = Math.floor(100 + Math.random() * 900);
+  return `ANÓNIMO_${num}`;
 }
 
-function escaparHtml(valor) {
+function formatearFechaActual() {
+  const ahora = new Date();
+  const dd = String(ahora.getDate()).padStart(2, "0");
+  const mm = String(ahora.getMonth() + 1).padStart(2, "0");
+  const yyyy = ahora.getFullYear();
+  const hh = String(ahora.getHours()).padStart(2, "0");
+  const min = String(ahora.getMinutes()).padStart(2, "0");
+  return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+}
+
+function escaparHTML(str) {
   const div = document.createElement("div");
-  div.textContent = valor || "";
+  div.textContent = str;
   return div.innerHTML;
 }
 
-function renderizarPublicaciones() {
-  const publicaciones = cargarPublicaciones();
+function renderizarPublicaciones(items) {
+  if (!feedEl) return;
 
-  if (!publicaciones.length) {
-    feedEl.innerHTML = `
-      <div class="post">
-        <p>No hay publicaciones disponibles por el momento.</p>
-      </div>
-    `;
+  if (!items || items.length === 0) {
+    feedEl.innerHTML = `<p class="empty-feed">Aún no hay publicaciones. ¡Sé el primero en compartir algo!</p>`;
     return;
   }
 
-  feedEl.innerHTML = publicaciones
+  feedEl.innerHTML = items
     .map(
-      (p) => `
-      <div class="post">
-        <div class="post-header">
-          <span class="alias">${escaparHtml(p.alias)}</span>
-          <div class="meta-publicacion">
-            ${p.fechaCreacion ? `<span class="fecha">${escaparHtml(p.fechaCreacion)}</span>` : ""}
-            <span class="category">${escaparHtml(p.categoria)}</span>
-          </div>
+      (pub) => `
+      <article class="post">
+        <div class="post-meta">
+          <span class="alias">${escaparHTML(pub.alias)}</span>
+          <span class="post-info">${escaparHTML(pub.fecha)} &middot; ${escaparHTML(pub.categoria)}</span>
         </div>
-        <p>${escaparHtml(p.texto)}</p>
-      </div>
+        <p class="post-text">${escaparHTML(pub.texto)}</p>
+      </article>
     `
     )
     .join("");
 }
 
-renderizarPublicaciones();
+async function cargarPublicaciones() {
+  if (!feedEl) return;
+
+  const { data, error } = await supabaseClient
+    .from("confesiones")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  if (error) {
+    console.error("Error al cargar confesiones:", error);
+    feedEl.innerHTML = `<p class="empty-feed">No se pudieron cargar las publicaciones en este momento.</p>`;
+    return;
+  }
+
+  renderizarPublicaciones(data);
+}
+
+if (postForm) {
+  postForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const categoriaEl = document.getElementById("categoria");
+    const textoEl = document.getElementById("texto");
+    const submitBtn = postForm.querySelector('button[type="submit"]');
+
+    const categoria = categoriaEl.value.trim();
+    const texto = textoEl.value.trim();
+
+    if (!categoria || !texto) return;
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "PUBLICANDO...";
+    }
+
+    const nuevaPublicacion = {
+      alias: generarAlias(),
+      categoria,
+      texto,
+      fecha: formatearFechaActual()
+    };
+
+    const { error } = await supabaseClient
+      .from("confesiones")
+      .insert([nuevaPublicacion]);
+
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "PUBLICAR ANÓNIMAMENTE";
+    }
+
+    if (error) {
+      console.error("Error al publicar:", error);
+      alert("Hubo un error al enviar tu publicación. Intenta de nuevo.");
+      return;
+    }
+
+    postForm.reset();
+    await cargarPublicaciones();
+  });
+}
+
+cargarPublicaciones();
